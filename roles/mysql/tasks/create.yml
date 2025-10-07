@@ -1,0 +1,53 @@
+- name: Instalar MySQL Server
+  apt:
+    name: mysql-server
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Iniciar y habilitar servicio MySQL
+  service:
+    name: mysql
+    state: started
+    enabled: yes
+  become: yes
+
+- name: Configurar contraseña de root
+  mysql_user:
+    name: root
+    host: localhost
+    password: "{{ mysql_root_password }}"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  become: yes
+
+- name: Permitir conexiones remotas en MySQL
+  lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^bind-address'
+    line: 'bind-address = 0.0.0.0'
+  become: yes
+
+- name: Reiniciar MySQL para aplicar cambios
+  service:
+    name: mysql
+    state: restarted
+  become: yes
+
+- name: Crear base de datos
+  mysql_db:
+    name: "{{ mysql_database }}"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+  become: yes
+
+- name: Crear usuario administrador con acceso remoto
+  mysql_user:
+    name: "{{ mysql_user }}"
+    password: "{{ mysql_user_password }}"
+    priv: "*.*:ALL,GRANT"
+    host: "%"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+  become: yes

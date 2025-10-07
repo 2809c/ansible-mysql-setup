@@ -1,0 +1,5 @@
+- name: AlbeiroS
+  hosts: all
+  become: yes
+  roles:
+    - mysql

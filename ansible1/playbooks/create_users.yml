@@ -1,0 +1,6 @@
+---
+- hosts: srvcristian2
+  gather_facts: yes
+  become: yes
+  roles:
+    - usuarios
